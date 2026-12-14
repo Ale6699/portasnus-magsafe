@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portasnus MagSafe 3D</title>
+<meta name="claude:search" content="Anteprima 3D dei file da stampare di un portasnus MagSafe: una scatolina per 8 bustine con coperchio scorrevole e la sede per un anello magnetico sul fondo, che si attacca al retro del telefono. Si ruota il modello, si apre il coperchio, si stacca la scatola dal telefono per vedere l'anello e si cambiano i colori del filamento. Sotto ci sono misure e impostazioni di stampa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdc,#0b1630);--ink:light-dark(#14213d,#eef2fa);--mute:light-dark(#5a6480,#a6b2cc);--band:light-dark(#1d4fa8,#123a80);--line:light-dark(#d9cdb5,#24345a);--card:light-dark(#fffaf0,#101e3e);--acc:#e8742a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:22px 16px 0}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;max-width:64ch;color:#dbe6ff}
+.stage{background:linear-gradient(var(--band) 0 70%,var(--bg) 70%);padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+#view{position:relative;height:min(68vh,620px);min-height:380px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a6fd0,#173f8e 70%);touch-action:none}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+#hint{position:absolute;left:14px;bottom:12px;right:14px;color:#e6eeff;font-size:14px;pointer-events:none;text-shadow:0 1px 2px #0006}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+aside{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+aside h2{font-size:15px;margin:0 0 8px;font-weight:800}
+aside section+section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sw{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent;box-shadow:inset 0 0 0 1px #0003}
+.sw[aria-pressed=true]{border-color:var(--acc);background-clip:padding-box}
+.lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.lab b{color:var(--ink)}
+.specs{max-width:1240px;margin:28px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.specs div{border-top:3px solid var(--band);padding-top:10px}
+.specs b{display:block;font-size:22px;font-weight:800}
+.specs span{color:var(--mute);font-size:14px}
+.how{max-width:1240px;margin:32px auto 48px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.how h2{font-size:24px;line-height:1.1;margin:0 0 10px}
+.how ol{margin:0;padding-left:1.2em}.how li{margin-bottom:8px}
+.how li b{color:var(--acc)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{background:linear-gradient(var(--band) 0 40%,var(--bg) 40%)}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Portasnus MagSafe, pronto da stampare</h1>
+<p>Due pezzi, scatola e coperchio scorrevole, per 8 bustine slim. Sotto la scatola c'è la sede per un anello magnetico adesivo: si attacca al telefono e si stacca quando devi caricarlo.</p>
+</div></header>
+<div class="stage"><div class="wrap">
+  <div id="view"><div id="load">Carico i file STL…</div><div id="hint">Questi sono i file STL veri che vanno in stampa. Trascina per ruotare.</div></div>
+  <aside>
+    <section>
+      <h2>Coperchio</h2>
+      <div class="lab"><span>Apertura</span><b id="pct">45%</b></div>
+      <input id="open" type="range" min="0" max="100" value="45" aria-label="Apertura del coperchio">
+    </section>
+    <section>
+      <h2>Vista</h2>
+      <div class="row">
+        <button id="explode" aria-pressed="false">Stacca dal telefono</button>
+        <button id="phone" aria-pressed="true">Telefono</button>
+        <button id="under">Da sotto</button>
+        <button id="reset">Retro</button>
+      </div>
+    </section>
+    <section>
+      <h2>Filamento scatola</h2>
+      <div class="row" id="boxSw"></div>
+      <h2 style="margin-top:12px">Filamento coperchio</h2>
+      <div class="row" id="lidSw"></div>
+    </section>
+  </aside>
+</div></div>
+
+<div class="specs">
+  <div><b>67 × 85 × 12 mm</b><span>ingombro della scatola</span></div>
+  <div><b>8 bustine slim</b><span>2 file da 4, fino a 15 × 39 × 6,5 mm</span></div>
+  <div><b>~2 h 15, ~31 g</b><span>tutti e due i pezzi, PETG, 0,2 mm</span></div>
+  <div><b>Senza supporti</b><span>guida del coperchio a 45°</span></div>
+</div>
+
+<div class="how">
+  <div>
+    <h2>Cosa serve</h2>
+    <ol>
+      <li><b>portasnus-body.stl</b> e <b>portasnus-lid.stl</b>, da stampare piatti come sono.</li>
+      <li>Un <b>anello magnetico adesivo "MagSafe"</b> da circa 55–56 mm esterni e 46 mm interni, spesso 1 mm, possibilmente con la striscetta di allineamento.</li>
+      <li>Filamento <b>PETG</b> (meglio del PLA: non si deforma in tasca o in macchina al sole).</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Stampa e montaggio</h2>
+    <ol>
+      <li>Layer 0,2 mm, 3 perimetri, riempimento 20%, niente supporti.</li>
+      <li>Incolla l'anello nella sede sotto la scatola, con la striscetta verso il basso (lontano dalle fotocamere).</li>
+      <li>Infila il coperchio nella guida dal lato aperto: chiudendo fa un piccolo clic.</li>
+      <li>Se scorre duro, nel file .scad alza <b>clear</b> a 0,3 e ristampa solo il coperchio.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script>
+{
+const T = THREE, view = document.getElementById('view'), $ = id=>document.getElementById(id);
+// misure dal file .scad
+const OUT_Y=85.4, RING_OFF=12.5, LID_Z=8.75, LID_X=0.575, MAX_SLIDE=46;
+const PH_W=71.5, PH_H=147, PH_D=8.2;
+
+const renderer = new T.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+view.prepend(renderer.domElement);
+
+const scene = new T.Scene();
+const cam = new T.PerspectiveCamera(32,1,1,3000);
+const HOME = new T.Vector3(150,-110,300);
+cam.up.set(0,0,1); cam.position.copy(HOME);
+const ctl = new T.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true; ctl.minDistance = 120; ctl.maxDistance = 700;
+ctl.target.set(0,-10,0);
+{
+  const env = new T.Scene();
+  env.add(new T.Mesh(new T.BoxGeometry(100,100,100), new T.MeshBasicMaterial({color:0x404a60, side:T.BackSide})));
+  const lamp=(c,x,y,z,s)=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
+  lamp(0xffffff,0,0,45,60); lamp(0xfff2dd,45,20,10,30); lamp(0xbcd2ff,-45,-10,0,40);
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(env,0.04).texture;
+}
+scene.add(new T.HemisphereLight(0xffffff,0x2a3c66,0.45));
+const sun = new T.DirectionalLight(0xffffff,1.0); sun.position.set(80,-60,200); scene.add(sun);
+
+function rrect(w,h,r){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function rbox(w,h,d,r,b){b=Math.min(b??r*.4,d/2-.01);const g=new T.ExtrudeGeometry(rrect(w-2*b,h-2*b,Math.max(r-b,.2)),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:10});g.translate(0,0,-(d-2*b)/2);return g}
+const cyl=(r,h,m)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,h,40),m);c.rotation.x=Math.PI/2;return c};
+
+// telefono generico, retro verso +Z, superficie del retro a z=0
+const phone = new T.Group(); scene.add(phone);
+{
+  const body=new T.Mesh(rbox(PH_W,PH_H,PH_D,10,2.5),new T.MeshStandardMaterial({color:0xe9e8e4,roughness:.35,metalness:.1}));
+  body.position.z=-PH_D/2; phone.add(body);
+  const frame=new T.Mesh(rbox(PH_W+0.6,PH_H+0.6,PH_D-3,10.3,0.8),new T.MeshStandardMaterial({color:0xbfc2c7,metalness:1,roughness:.3}));
+  frame.position.z=-PH_D/2; phone.add(frame);
+  const ix=-PH_W/2+5+17, iy=PH_H/2-5-17;
+  const isl=new T.Mesh(rbox(34,34,2.2,8,.8),new T.MeshStandardMaterial({color:0xe9e8e4,roughness:.2}));isl.position.set(ix,iy,1);phone.add(isl);
+  const ring=new T.MeshStandardMaterial({color:0xb9bcc2,metalness:1,roughness:.25}),glass=new T.MeshStandardMaterial({color:0x05060a,metalness:.4,roughness:.05});
+  [[-7,7],[-7,-7],[7,0]].forEach(([x,y])=>{const a=cyl(6.3,2.4,ring);a.position.set(ix+x,iy+y,2.6);phone.add(a);const g=cyl(4.8,2.6,glass);g.position.set(ix+x,iy+y,2.7);phone.add(g)});
+  // posizione dei magneti del telefono (traccia leggera)
+  const mg=new T.Mesh(new T.RingGeometry(23,27.5,64),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.07}));mg.position.z=0.02;phone.add(mg);
+}
+
+// gruppo scatola (posizionato con l'anello centrato sul MagSafe del telefono)
+const box = new T.Group(); box.position.set(0,-RING_OFF,0); scene.add(box);
+const boxMat = new T.MeshStandardMaterial({color:0x1c1d21, roughness:.55});
+const lidMat = new T.MeshStandardMaterial({color:0xe8742a, roughness:.45});
+const lid = new T.Group(); box.add(lid);
+
+// anello magnetico nella sede
+{
+  const pts=[new T.Vector2(23,0),new T.Vector2(27.6,0),new T.Vector2(27.6,1),new T.Vector2(23,1)];
+  const r=new T.Mesh(new T.LatheGeometry(pts,96),new T.MeshStandardMaterial({color:0x6b6f76,metalness:.9,roughness:.35}));
+  r.rotation.x=Math.PI/2; r.position.set(0,RING_OFF,0); box.add(r);
+  const s=new T.Mesh(new T.BoxGeometry(4.2,9.6,1),r.material); s.position.set(0,RING_OFF-28.25-2-5,0.5); box.add(s);
+}
+// bustine
+{
+  const g=rbox(15,39,5.2,3.2,2), m=new T.MeshStandardMaterial({color:0xf3ecdb,roughness:.95});
+  [-20.7,20.7].forEach(y=>[-23.4,-7.8,7.8,23.4].forEach(x=>{const p=new T.Mesh(g,m);p.position.set(x+(Math.random()-.5)*.4,y,2+2.7);p.rotation.z=(Math.random()-.5)*.03;box.add(p)}));
+}
+
+// carica gli STL
+const loader = new T.STLLoader();
+const load = url=>fetch(url).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(t=>loader.parse(t));
+Promise.all([load('body.stl.txt'),load('lid.stl.txt')]).then(([gb,gl])=>{
+  [gb,gl].forEach(g=>g.computeVertexNormals());
+  box.add(new T.Mesh(gb,boxMat));
+  lid.add(new T.Mesh(gl,lidMat));
+  $('load').remove();
+}).catch(()=>{$('load').textContent='Non riesco a caricare i file STL.'});
+
+// stato
+let open=.45, explode=0, explodeGoal=0, camGoal=null;
+function setOpen(v){open=v;lid.position.set(LID_X+v*MAX_SLIDE,0,LID_Z);$('pct').textContent=Math.round(v*100)+'%'}
+setOpen(open);
+$('open').addEventListener('input',e=>setOpen(e.target.value/100));
+$('explode').addEventListener('click',e=>{explodeGoal=explodeGoal?0:1;e.target.setAttribute('aria-pressed',!!explodeGoal);e.target.textContent=explodeGoal?'Riattacca':'Stacca dal telefono'});
+$('phone').addEventListener('click',e=>{phone.visible=!phone.visible;e.target.setAttribute('aria-pressed',phone.visible)});
+$('under').addEventListener('click',()=>{phone.visible=false;$('phone').setAttribute('aria-pressed',false);camGoal=new T.Vector3(60,-160,-260)});
+$('reset').addEventListener('click',()=>{phone.visible=true;$('phone').setAttribute('aria-pressed',true);camGoal=HOME.clone()});
+
+const cols=[['Nero',0x1c1d21],['Bianco',0xf0efeb],['Arancio',0xe8742a],['Grigio',0x8d929a],['Blu',0x2c5bd0],['Verde salvia',0x8ea68b]];
+function swatches(el,mat,start){
+  el.innerHTML=cols.map((c,i)=>`<button class="sw" aria-pressed="${i==start}" aria-label="${c[0]}" title="${c[0]}" style="background:#${c[1].toString(16).padStart(6,'0')}"></button>`).join('');
+  [...el.children].forEach((b,i)=>b.addEventListener('click',()=>{[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));mat.color.setHex(cols[i][1]).convertSRGBToLinear()}));
+}
+swatches($('boxSw'),boxMat,0); swatches($('lidSw'),lidMat,2);
+// i colori esadecimali sono sRGB: convertili una volta, così a schermo escono come nei campioni
+{const mats=new Set([boxMat,lidMat]);scene.traverse(o=>o.material&&mats.add(o.material));mats.forEach(m=>m.color&&m.color.convertSRGBToLinear())}
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size); ro.observe(view); size();
+function tick(){
+  explode+=reduce?(explodeGoal-explode):(explodeGoal-explode)*.1;
+  box.position.z=explode*40;
+  if(camGoal){cam.position.lerp(camGoal,reduce?1:.08);if(cam.position.distanceTo(camGoal)<1)camGoal=null}
+  ctl.update(); renderer.render(scene,cam); requestAnimationFrame(tick);
+}
+tick();
+}
+</script>
+</body>
+</html>
