@@ -4,37 +4,44 @@ Una scatolina sottile stampata in 3D per le bustine di snus, con uno scomparto p
 
 ![Render del portasnus](docs/portasnus-render.png)
 
-## Com'è fatto (v2)
+## Com'è fatto (v2, rev B)
 
-- **Sottile:** 68,2 × 88,8 × **9,7 mm**. Il prototipo v1 era alto 12,4 mm.
+- **Sottile:** 68,6 × 89,2 × **9,7 mm**. Il prototipo v1 era alto 12,4 mm.
 - **Due scomparti** separati da un muro centrale largo 3,2 mm, che fa anche da guida agli sportelli:
   - **sopra le bustine nuove**: lo sportello esce a **destra** e ha in rilievo una batteria con un fulmine;
   - **sotto le bustine usate**: lo sportello esce a **sinistra** e ha in rilievo un cestino.
   "Destra" e "sinistra" sono viste guardando il retro del telefono, con le fotocamere in alto.
 - **4 + 4 bustine slim**, fino a 15 × 39 × 5 mm l'una.
-- **Ergonomia:** spigoli arrotondati (2 mm sopra, 1,5 mm sotto) e angoli da 11 mm. Il bordo d'uscita degli sportelli segue la curva della scatola.
+- **Ergonomia:** spigolo superiore arrotondato (1,6 mm), smusso da 1 mm sul lato telefono e angoli da 11 mm. Il bordo d'uscita degli sportelli segue la curva della scatola.
 - **Chiusura:** ogni sportello fa un piccolo clic su un dentino della parete d'uscita.
 - **Magnete:** sotto c'è la sede per un anello adesivo "MagSafe" (circa 55–56 mm esterni, 46 mm interni, spesso 1 mm) con la sua striscetta. Sopra l'anello restano 0,6 mm di plastica.
 - **Fotocamere:** il bordo alto della scatola resta 30,2 mm sopra il centro del MagSafe (parametro `top_clear`).
 - **Stampa:** non servono supporti, perché le guide chiudono a 45°.
+
+### Rev B (verifica col disegno tecnico)
+
+Il controllo di stampabilità sulla prima v2 ha trovato pareti sotto gli 0,8 mm (due passate d'ugello) e alcuni dettagli troppo fini. Correzioni:
+pareti esterne da 2,6 a **2,8 mm**, angolo d'uscita delle guide ripulito dagli spigoli a lama, smusso da 1 mm al posto del raccordo sul fondo, fulmine ingrossato, rilievi da 0,45 a **1,0 mm**, righe della presa profonde 0,35 mm e dentino di scatto spostato verso l'interno. Le misure interne (vani, guide, gioco) non cambiano.
 
 ## File
 
 | Cartella | Contenuto |
 |---|---|
 | `cad/portasnus-magsafe.scad` | Modello parametrico OpenSCAD: tutte le misure sono in cima al file |
+| `cad/portasnus_v2.py` | Lo stesso modello in build123d, per i controlli di stampa e collisioni (`cad run`) |
+| `cad/portasnus_drawing.py` | Script del disegno tecnico |
 | `stl/portasnus-body.stl` | Scatola |
 | `stl/portasnus-door-new.stl` | Sportello delle nuove (batteria) |
 | `stl/portasnus-door-used.stl` | Sportello delle usate (cestino) |
 | `stl/portasnus-piatto.stl` | I tre pezzi affiancati in un solo piatto |
-| `gcode/portasnus_v2_i3mega_PETG.gcode` | v2, i tre pezzi insieme, Anycubic i3 Mega, PETG: circa 2 h, 27 g |
+| `gcode/portasnus_v2B_i3mega_PETG.gcode` | v2 rev B, i tre pezzi insieme, Anycubic i3 Mega, PETG: circa 2 h 03 min, 28 g |
 | `gcode/v1_*.gcode` | G-code del prototipo v1 (non adatti alla v2) |
 | `viewer/` | Anteprima 3D nel browser (Three.js) e scena del render |
-| `docs/` | Render della v2 e del prototipo v1 |
+| `docs/` | Disegno tecnico quotato (`portasnus_v2_disegno.pdf`, 4 fogli) e render |
 
 ## Stampa
 
-Profili PrusaSlicer usati: **Anycubic i3 Mega**, **0.20mm QUALITY @MEGA**, **Generic PETG @MEGA**, con 3 perimetri, riempimento 20% e nessun supporto. Sportelli con il disegno verso l'alto. Per i rilievi da 0,45 mm conviene stampare gli sportelli a 0,15 mm.
+Profili PrusaSlicer usati: **Anycubic i3 Mega**, **0.20mm QUALITY @MEGA**, **Generic PETG @MEGA**, con 3 perimetri, riempimento 20% e nessun supporto. Sportelli con il disegno verso l'alto. I rilievi sono alti 1 mm e vengono puliti anche a 0,2 mm.
 
 PrusaSlicer segnala "Long bridging extrusions". L'avviso viene dal velo sopra la sede dell'anello e si stampa bene anche senza supporti.
 
@@ -67,7 +74,7 @@ Per il G-code, taglia **un solo STL alla volta**. Se passi più file insieme all
 ```bash
 prusa-slicer -g --printer-profile "Anycubic i3 Mega" --print-profile "0.20mm QUALITY @MEGA" \
   --material-profile "Generic PETG @MEGA" --perimeters 3 --fill-density 20% \
-  --output gcode/portasnus_v2_i3mega_PETG.gcode stl/portasnus-piatto.stl
+  --output gcode/portasnus_v2B_i3mega_PETG.gcode stl/portasnus-piatto.stl
 ```
 
 ## Anteprima 3D
