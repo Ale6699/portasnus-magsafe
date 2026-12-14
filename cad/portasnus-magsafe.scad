@@ -1,110 +1,180 @@
-// Portasnus MagSafe — scatola con coperchio scorrevole
-// Si aggancia al retro del telefono (o di una cover MagSafe) con un anello magnetico adesivo.
-// Tutte le misure in mm. Cambia i parametri qui sotto e riesporta.
+// Portasnus MagSafe v2 — due scomparti, due sportelli scorrevoli
+//   sopra: bustine nuove, lo sportello esce a DESTRA (batteria con fulmine in rilievo)
+//   sotto: bustine usate, lo sportello esce a SINISTRA (cestino in rilievo)
+// Si aggancia al telefono con un anello magnetico adesivo "MagSafe" incollato sotto.
+// Misure in mm. "Destra" e "sinistra" sono viste guardando il retro del telefono, fotocamere in alto.
 //
-// Esporta:  openscad -D 'part="body"' -o body.stl portasnus-magsafe.scad
-//           openscad -D 'part="lid"'  -o lid.stl  portasnus-magsafe.scad
+// Esporta:  openscad -D 'part="body"' -o portasnus-body.stl  portasnus-magsafe.scad
+//           openscad -D 'part="new"'  -o portasnus-door-new.stl  portasnus-magsafe.scad
+//           openscad -D 'part="used"' -o portasnus-door-used.stl portasnus-magsafe.scad
+//           openscad -D 'part="plate"' -o portasnus-piatto.stl portasnus-magsafe.scad
 
-part = "both";          // "body", "lid", "both" (affiancati), "assembled" (solo per vedere)
+part = "plate";      // body, new, used, plate (tre pezzi affiancati), assembled (solo per vedere)
+open_new  = 0.5;     // solo per "assembled": apertura sportello nuovi (0..1)
+open_used = 0.3;     // solo per "assembled": apertura sportello usati (0..1)
 
 /* [Bustine] */
-pouch_w   = 15;         // larghezza bustina (slim ~14, regular ~19)
-pouch_l   = 39;         // lunghezza bustina (slim ~38, regular ~37)
-pouch_t   = 6.5;        // spazio in altezza per la bustina
-cols      = 4;          // bustine per fila
-rows      = 2;          // file
-gap       = 0.6;        // gioco tra le bustine
+pouch_w  = 15;       // larghezza bustina
+pouch_l  = 39;       // lunghezza bustina
+pouch_t  = 5.0;      // spazio in altezza per la bustina (era 6.5)
+cols     = 4;        // bustine per scomparto
+gap      = 0.6;      // gioco tra le bustine
 
 /* [Scatola] */
-wall      = 2.2;        // spessore pareti
-floor_t   = 2.0;        // spessore fondo (anello compreso)
-corner_r  = 6;          // raggio angoli
-rib_h     = 2.5;        // nervatura centrale tra le due file (0 = niente)
+wall     = 2.6;      // pareti esterne
+div_w    = 3.2;      // muro centrale tra i due scomparti (ospita le due guide)
+floor_t  = 1.6;      // fondo, anello compreso (era 2.0)
+corner_r = 11;       // raggio degli angoli in pianta
+round_top = 2.0;     // arrotondamento spigolo superiore
+round_bot = 1.5;     // arrotondamento spigolo inferiore (lato telefono)
 
-/* [Coperchio scorrevole] */
-lid_t     = 1.6;        // spessore coperchio
-groove_d  = 1.3;        // profondità della guida nelle pareti
-lip_t     = 0.5;        // parete piena sopra lo smusso a 45° della guida
-clear     = 0.25;       // gioco di stampa (alza a 0.3–0.35 se scorre duro)
+/* [Sportelli] */
+lid_t    = 1.2;      // spessore sportelli (era 1.6)
+groove_d = 1.0;      // profondità della guida
+lip_t    = 0.4;      // parete piena sopra lo smusso a 45°
+clear    = 0.25;     // gioco di stampa: alza a 0.3–0.35 se scorrono duri
+relief_h = 0.45;     // altezza dei disegni in rilievo
+icon_mm  = 24;       // larghezza dei disegni
 
 /* [Anello MagSafe] */
-ring_od    = 56.5;      // diametro esterno sede (anello da ~55–56 mm)
-ring_id    = 45.0;      // diametro interno sede (anello da ~46 mm)
-ring_depth = 1.0;       // profondità sede = spessore anello
-strip      = true;      // sede per la striscia di allineamento sotto l'anello
+ring_od    = 56.5;
+ring_id    = 45.0;
+ring_depth = 1.0;    // spessore anello: sopra restano floor_t - ring_depth = 0.6 mm
+strip      = true;
 strip_w    = 4.5;
 strip_l    = 10;
-strip_gap  = 2;         // distanza tra anello e striscia
-ring_off   = 12.5;      // anello spostato verso l'alto della scatola: la scatola resta sotto le fotocamere.
-                        // Bordo alto scatola = (altezza scatola / 2) - ring_off sopra il centro MagSafe (30.2 mm di base):
-                        // misura sul tuo telefono la distanza tra centro MagSafe e fotocamere e regola qui.
+strip_gap  = 2;
+top_clear  = 30.2;   // bordo alto della scatola sopra il centro MagSafe (spazio per le fotocamere)
 
-$fn = 96;
+$fn = 64;
 
 // ---- misure derivate ----
-in_x = cols*pouch_w + (cols+1)*gap;              // vano lungo X (scorrimento)
-in_y = rows*pouch_l + (rows+1)*gap + (rib_h>0 ? 1.2 : 0);
+band  = pouch_l + 2*gap;                  // larghezza in Y di uno scomparto
+in_x  = cols*pouch_w + (cols+1)*gap;
 out_x = in_x + 2*wall;
-out_y = in_y + 2*wall;
-z_groove = floor_t + pouch_t;                    // base della guida
-groove_h = lid_t + 2*clear;
-out_z = z_groove + groove_h + groove_d + lip_t;  // la guida chiude a 45°: niente sbalzi da supportare
+out_y = 2*band + div_w + 2*wall;
+dh    = div_w/2;
+z_g   = floor_t + pouch_t;                // base delle guide
+g_h   = lid_t + 2*clear;
+out_z = z_g + g_h + groove_d + lip_t;
+ring_off = out_y/2 - top_clear;           // anello spostato verso l'alto della scatola
 
-echo(str("Ingombro scatola: ", out_x, " x ", out_y, " x ", out_z, " mm"));
-assert(ring_od < out_x - 2 && ring_off + ring_od/2 < out_y/2 - 1.5, "L'anello non ci sta: riduci ring_off o ring_od");
-assert(!strip || ring_off - ring_od/2 - strip_gap - strip_l > -out_y/2 + 1.5, "La striscia esce dal bordo: accorciala o metti strip=false");
-echo(str("Bordo alto scatola sopra il centro MagSafe: ", out_y/2 - ring_off, " mm"));
+echo(str("Ingombro: ", out_x, " x ", out_y, " x ", out_z, " mm   (anello spostato di ", ring_off, " mm)"));
+assert(ring_off + ring_od/2 < out_y/2 - round_bot, "L'anello esce dal fondo: riduci top_clear o ring_od");
+assert(floor_t - ring_depth >= 0.6, "Sopra l'anello restano meno di 0.6 mm: alza floor_t");
 
-module rr(x, y, h, r) {   // parallelepipedo con angoli arrotondati, centrato in XY
-    linear_extrude(h) offset(r) square([x-2*r, y-2*r], center=true);
+module outer2d(d=0) offset(delta=-d) offset(r=corner_r) square([out_x-2*corner_r, out_y-2*corner_r], center=true);
+
+// guscio con spigoli arrotondati sopra e sotto
+module shell() {
+    st = 8;
+    hull() {
+        for (i=[0:st]) { a = 90*i/st; z = round_bot*(1-sin(a)); d = round_bot*(1-cos(a));
+            translate([0,0,z]) linear_extrude(0.01) outer2d(d); }
+        for (i=[0:st]) { a = 90*i/st; z = out_z - round_top*(1-sin(a)) - 0.01; d = round_top*(1-cos(a));
+            translate([0,0,z]) linear_extrude(0.01) outer2d(d); }
+    }
+}
+
+// impronta di uno scomparto a distanza d dal bordo esterno.
+// s=+1 scomparto sopra (esce a destra), s=-1 scomparto sotto (esce a sinistra)
+// ext = di quanto allungarla verso il lato d'uscita
+module slot2d(s, d, ext=0) {
+    edge = dh - wall + d;                                 // bordo verso il muro centrale
+    intersection() {
+        translate([-out_x, s>0 ? edge : -out_y]) square([2*out_x, out_y - edge]);
+        hull() { outer2d(d); translate([s*ext, 0]) outer2d(d); }
+    }
 }
 
 module body() {
     difference() {
-        rr(out_x, out_y, out_z, corner_r);
-        // vano bustine (aperto fino in cima)
-        translate([0,0,floor_t]) rr(in_x, in_y, out_z, max(corner_r-wall, 1));
-        // guida del coperchio: pareti lunghe e parete sinistra, aperta a destra
-        // (parte verticale alta quanto il coperchio, poi tetto a 45° che si stampa senza supporti)
-        translate([(wall + 1 - groove_d)/2, 0, z_groove]) hull() {
-            rr(in_x + groove_d + wall + 1, in_y + 2*groove_d, groove_h, max(corner_r-wall+groove_d, 1));
-            translate([groove_d/2, 0, 0]) rr(in_x + wall + 1, in_y, groove_h + groove_d, max(corner_r-wall, 1));
+        shell();
+        for (s=[1,-1]) {
+            // vano bustine
+            translate([0,0,floor_t]) linear_extrude(out_z) slot2d(s, wall);
+            // guida dello sportello + tetto a 45°, aperta sul lato d'uscita
+            hull() {
+                translate([0,0,z_g]) linear_extrude(g_h) slot2d(s, wall-groove_d, 40);
+                translate([0,0,z_g]) linear_extrude(g_h + groove_d) slot2d(s, wall, 40);
+            }
+            // parete d'uscita abbassata fino alla guida
+            translate([0,0,z_g]) linear_extrude(out_z) slot2d(s, wall, 40);
         }
-        // parete destra abbassata fino alla guida, per far uscire il coperchio
-        translate([out_x/2 - wall - 0.01, -in_y/2, z_groove]) cube([wall + 1, in_y, out_z]);
-        // sede anello MagSafe sul fondo (lato telefono)
-        translate([0,ring_off,-0.01]) difference() {
-            cylinder(d=ring_od, h=ring_depth + 0.01);
-            translate([0,0,-1]) cylinder(d=ring_id, h=ring_depth + 2);
+        // sede anello MagSafe e striscia di allineamento (sotto, lato telefono)
+        translate([0, ring_off, -0.01]) difference() {
+            cylinder(d=ring_od, h=ring_depth+0.01, $fn=128);
+            translate([0,0,-1]) cylinder(d=ring_id, h=ring_depth+2, $fn=128);
         }
-        if (strip)
-            translate([-strip_w/2, ring_off - ring_od/2 - strip_gap - strip_l, -0.01])
-                cube([strip_w, strip_l, ring_depth + 0.01]);
+        if (strip) translate([-strip_w/2, ring_off - ring_od/2 - strip_gap - strip_l, -0.01])
+            cube([strip_w, strip_l, ring_depth+0.01]);
     }
-    // nervatura centrale tra le due file
-    if (rib_h > 0 && rows == 2)
-        translate([-in_x/2, -0.6, floor_t - 0.01]) cube([in_x, 1.2, rib_h]);
-    // dentino di chiusura sulla parete destra
-    translate([out_x/2 - wall/2, 0, z_groove - 0.01])
-        scale([1, 1, 0.6]) sphere(d=1.6, $fn=24);
+    // dentini di chiusura sulla parete d'uscita
+    for (s=[1,-1]) translate([s*(out_x/2 - wall/2), s*(dh + band/2), z_g - 0.01])
+        scale([1,1,0.6]) sphere(d=1.6, $fn=24);
 }
 
-module lid() {
-    lx = in_x + groove_d + wall - clear;           // dal fondo guida sinistra al bordo esterno destro
-    ly = in_y + 2*groove_d - 2*clear;
+// ---- disegni in rilievo ----
+module bolt() polygon([[1.2,9],[-4.6,-0.6],[-0.6,-0.6],[-2,-9],[4.6,1.2],[0.6,1.2]]);
+module icon_charge() {               // batteria con fulmine
+    w = 22; h = 11.5; t = 1.3;
+    difference() { offset(r=2) square([w-4, h-4], center=true); offset(r=0.8) square([w-2*t-1.6, h-2*t-1.6], center=true); }
+    translate([w/2 + 0.9, 0]) offset(r=0.5) square([1.4, 4], center=true);
+    scale(0.5) bolt();
+}
+module icon_trash() {                // cestino
+    t = 1.2;
+    translate([0, 9]) offset(r=0.5) square([17, 1.4], center=true);                     // coperchio
+    translate([0, 10.6]) difference() { offset(r=0.6) square([5, 2.6], center=true); square([4, 2], center=true); translate([0,-1.5]) square([4,2], center=true); } // maniglia
+    difference() {                                                                       // corpo
+        polygon([[-7.5, 7.5], [7.5, 7.5], [5.8, -9], [-5.8, -9]]);
+        offset(delta=-t) polygon([[-7.5, 7.5], [7.5, 7.5], [5.8, -9], [-5.8, -9]]);
+    }
+    for (x=[-3, 0, 3]) translate([x, -0.8]) offset(r=0.5) square([0.4, 11], center=true); // righe
+}
+
+// ---- sportello ----
+module door2d(s) {
+    d = wall - groove_d + clear;
+    edge = dh - groove_d + clear;
+    intersection() {
+        translate([-out_x, s>0 ? edge : -out_y]) square([2*out_x, out_y - edge]);
+        hull() { outer2d(d); translate([s*d, 0]) outer2d(d); }   // il lato d'uscita arriva a filo col bordo esterno
+    }
+}
+module door(s) {
+    cy = s*(dh + band/2);           // centro dello scomparto in Y
+    ex = s*out_x/2;                 // lato d'uscita
     difference() {
-        translate([0,0,0]) rr(lx, ly, lid_t, max(corner_r-wall+groove_d-clear, 1));
-        // presa per il dito: tre scanalature vicino al bordo che esce
-        for (i=[0:2]) translate([lx/2 - 7 - i*3.2, -ly/4, lid_t - 0.5]) cube([1.4, ly/2, 1]);
-        // incavo per il dentino di chiusura (sotto)
-        translate([lx/2 - wall/2, 0, -0.01]) cylinder(d=1.8, h=0.6, $fn=24);
+        hull() {                    // bordo superiore smussato
+            linear_extrude(lid_t - 0.4) door2d(s);
+            linear_extrude(lid_t) offset(delta=-0.4) door2d(s);
+        }
+        // presa per il dito vicino al lato d'uscita
+        for (i=[0:2]) translate([ex - s*(6 + i*2.6), cy, lid_t - 0.35]) cube([1.2, 16, 1], center=true);
+        // incavo per il dentino
+        translate([s*(out_x/2 - wall/2), cy, -0.01]) cylinder(d=1.9, h=0.65, $fn=24);
     }
+    // disegno in rilievo, verso il lato chiuso
+    translate([-s*6, cy, lid_t - 0.01]) linear_extrude(relief_h)
+        resize([icon_mm, 0], auto=true) if (s>0) icon_charge(); else icon_trash();
 }
 
-// posizione del coperchio montato: bordo destro a filo con l'esterno
-lid_x = (out_x/2) - (in_x + groove_d + wall - clear)/2;
+// sportelli in posizione di stampa: appoggiati sul piatto, centrati
+module door_print(s) translate([0, -s*(dh + band/2), 0]) door(s);
+
+slide = in_x - 6;     // corsa massima mostrata in "assembled"
 
 if (part == "body") body();
-else if (part == "lid") lid();
-else if (part == "assembled") { body(); color("silver") translate([lid_x, 0, z_groove + clear]) lid(); }
-else { body(); translate([0, out_y + 8, 0]) lid(); }
+else if (part == "new")  door_print(1);
+else if (part == "used") door_print(-1);
+else if (part == "assembled") {
+    body();
+    color("darkorange") translate([open_new*slide, 0, z_g + clear]) door(1);
+    color("silver")     translate([-open_used*slide, 0, z_g + clear]) door(-1);
+}
+else if (part == "plate") {  // piatto di stampa
+    body();
+    translate([out_x + 8, band/2 + 4, 0]) door_print(1);
+    translate([out_x + 8, -band/2 - 4, 0]) door_print(-1);
+}

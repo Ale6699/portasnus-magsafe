@@ -73,9 +73,9 @@ const phone=new T.Group(); rig.add(phone);
 }
 
 // the printed parts
-const RING_OFF=12.5, LID_Z=8.75, LID_X=0.575;
+const RING_OFF=14.2, DOOR_Z=6.85, DOOR_Y=21.7, SLIDE=57;
 const box=new T.Group(); box.position.set(0,-RING_OFF,0.3); rig.add(box);
-const lid=new T.Group(); box.add(lid);
+const dNew=new T.Group(), dUsed=new T.Group(); box.add(dNew,dUsed);
 // PETG: slightly glossy, faint subsurface feel via low roughness + layer lines bump
 function layers(){const c=document.createElement('canvas');c.width=16;c.height=512;const x=c.getContext('2d');for(let i=0;i<512;i++){const v=118+Math.round(18*Math.sin(i*Math.PI/4)+Math.random()*10);x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(0,i,16,1)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 const lay=layers();
@@ -90,21 +90,24 @@ function zUV(g){g.computeBoundingBox();const p=g.attributes.position,uv=new Floa
   for(let i=0;i<5000;i++){const v=Math.random()*255|0;x.fillStyle=`rgba(${v},${v},${v},.18)`;x.fillRect(Math.random()*256,Math.random()*256,2,2)}
   const fab=new T.CanvasTexture(c);fab.wrapS=fab.wrapT=T.RepeatWrapping;fab.repeat.set(3,3);
   const m=new T.MeshStandardMaterial({color:lin(0xf4efe3),roughness:.92,bumpMap:fab,bumpScale:.25});
-  const g=rbox(14.6,38.4,5.2,4.5,2.4);
+  const g=rbox(14.6,38.4,4.6,4.2,2.1);
+  const mU=new T.MeshStandardMaterial({color:lin(0xa8865c),roughness:.95,bumpMap:fab,bumpScale:.3});
   const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const z=pos.getZ(i),y=pos.getY(i);pos.setZ(i,z*(0.85+0.15*Math.cos(y/19*Math.PI/2)))}g.computeVertexNormals();
-  [-20.7,20.7].forEach((y,r)=>[-23.4,-7.8,7.8,23.4].forEach((x,c)=>{if(r==0&&c==0)return;const p=new T.Mesh(g,m);p.position.set(x+(Math.random()-.5)*.5,y+(Math.random()-.5)*.6,2+2.6);p.rotation.z=(Math.random()-.5)*.05;p.rotation.y=(Math.random()-.5)*.04;p.castShadow=p.receiveShadow=true;box.add(p)}));
-  // one pouch taken out, resting on the table
-  const out=new T.Mesh(g,m);out.position.set(82,-30,2.4);out.rotation.z=.9;out.castShadow=out.receiveShadow=true;scene.add(out);
+  // nuove sopra, bianche e piene
+  [-23.4,-7.8,7.8,23.4].forEach((x,c)=>{if(c==0)return;const p=new T.Mesh(g,m);p.position.set(x+(Math.random()-.5)*.5,DOOR_Y+(Math.random()-.5)*.6,1.6+2.3);p.rotation.z=(Math.random()-.5)*.05;p.castShadow=p.receiveShadow=true;box.add(p)});
+  // usate sotto, brune e schiacciate
+  [-23.4,-7.8,7.8].forEach((x,c)=>{const p=new T.Mesh(g,mU);p.scale.set(.95,.93,.62);p.position.set(x+(c-1)*.8,-DOOR_Y+(Math.random()-.5)*.8,1.6+1.5);p.rotation.z=(c-1)*.07;p.castShadow=p.receiveShadow=true;box.add(p)});
+  // una nuova appena presa, sul tavolo
+  const out=new T.Mesh(g,m);out.position.set(92,-10,2.4);out.rotation.z=.9;out.castShadow=out.receiveShadow=true;scene.add(out);
 }
 
 const L=new T.STLLoader();
 const get=u=>fetch(u).then(r=>r.text()).then(t=>L.parse(t));
-Promise.all([get('body.stl.txt'),get('lid.stl.txt')]).then(([gb,gl])=>{
-  zUV(gb);zUV(gl);gb.computeVertexNormals();gl.computeVertexNormals();
+Promise.all(['body.stl.txt','door-new.stl.txt','door-used.stl.txt'].map(get)).then(([gb,gn,gu])=>{
+  [gb,gn,gu].forEach(g=>{zUV(g);g.computeVertexNormals()});
   const b=new T.Mesh(gb,boxMat);b.castShadow=b.receiveShadow=true;box.add(b);
-  const l=new T.Mesh(gl,lidMat);l.castShadow=l.receiveShadow=true;lid.add(l);
-  const open=shot==='b'?0:0.42;
-  lid.position.set(LID_X+open*46,0,LID_Z);
+  [[gn,dNew],[gu,dUsed]].forEach(([g,grp])=>{const l=new T.Mesh(g,lidMat);l.castShadow=l.receiveShadow=true;grp.add(l)});
+  dNew.position.set(0.55*SLIDE, DOOR_Y, DOOR_Z); dUsed.position.set(-0.4*SLIDE, -DOOR_Y, DOOR_Z);
 
   const cam=new T.PerspectiveCamera(shot==='b'?26:27,W/Hh,10,3000);
   cam.up.set(0,0,1);
