@@ -27,13 +27,14 @@ Una scatolina sottile stampata in 3D per le bustine di snus, con uno scomparto p
 | `stl/portasnus-door-new.stl` | Sportello delle nuove (batteria) |
 | `stl/portasnus-door-used.stl` | Sportello delle usate (cestino) |
 | `stl/portasnus-piatto.stl` | I tre pezzi affiancati in un solo piatto |
+| `gcode/portasnus_v2_i3mega_PETG.gcode` | v2, i tre pezzi insieme, Anycubic i3 Mega, PETG: circa 2 h, 27 g |
 | `gcode/v1_*.gcode` | G-code del prototipo v1 (non adatti alla v2) |
 | `viewer/` | Anteprima 3D nel browser (Three.js) e scena del render |
 | `docs/` | Render della v2 e del prototipo v1 |
 
 ## Stampa
 
-Profili PrusaSlicer usati per la v1: **Anycubic i3 Mega**, **0.20mm QUALITY @MEGA**, **Generic PETG @MEGA**, con 3 perimetri, riempimento 20% e nessun supporto. Sportelli con il disegno verso l'alto. Per i rilievi da 0,45 mm conviene stampare gli sportelli a 0,15 mm.
+Profili PrusaSlicer usati: **Anycubic i3 Mega**, **0.20mm QUALITY @MEGA**, **Generic PETG @MEGA**, con 3 perimetri, riempimento 20% e nessun supporto. Sportelli con il disegno verso l'alto. Per i rilievi da 0,45 mm conviene stampare gli sportelli a 0,15 mm.
 
 PrusaSlicer segnala "Long bridging extrusions". L'avviso viene dal velo sopra la sede dell'anello e si stampa bene anche senza supporti.
 
