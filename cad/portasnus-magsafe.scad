@@ -35,13 +35,20 @@ lip_t    = 0.4;      // parete piena sopra lo smusso a 45°
 clear    = 0.25;     // gioco di stampa: alza a 0.3–0.35 se scorrono duri
 relief_h = 1.0;      // altezza dei disegni in rilievo (rev B: era 0.45)
 grip_d   = 0.35;     // profondità delle righe della presa
+spring_l = 22;       // lamella a molla sul bordo lungo dello sportello
+spring_w = 1.2;      // spessore della lamella
+spring_slot = 0.8;   // taglio che la separa dallo sportello
+bump_h   = 0.8;      // quanto sporge il dente della lamella
+bump_l   = 4;        // lunghezza del dente
+notch_d  = 0.65;     // profondità della tacca nella guida (da chiuso il dente ci sta libero)
+spring_x = 4;        // lamella spostata di tanto verso il lato chiuso
 icon_mm  = 24;       // larghezza dei disegni
 
 /* [Anello MagSafe] */
 ring_od    = 56.5;
 ring_id    = 45.0;
 ring_depth = 1.0;    // spessore anello: sopra restano floor_t - ring_depth = 0.6 mm
-strip      = true;
+strip      = false;  // incasso per la linguetta di allineamento: spento, gli anelli comprati non ce l'hanno
 strip_w    = 4.5;
 strip_l    = 10;
 strip_gap  = 2;
@@ -62,7 +69,8 @@ z_g   = floor_t + pouch_t;                // base delle guide
 g_h   = lid_t + 2*clear;
 out_z = z_g + g_h + groove_d + lip_t;
 ring_off = out_y/2 - top_clear;           // anello spostato verso l'alto della scatola
-nub_x = out_x/2 - wall + 0.9;             // dentino sulla parete d'uscita, lontano dal filo dello sportello
+yo_d  = out_y/2 - (wall - groove_d + clear);   // bordo lungo esterno dello sportello
+yg_d  = out_y/2 - (wall - groove_d);           // fondo della guida esterna
 y_gr  = out_y/2 - (wall - groove_d);      // fondo della guida
 exit_dy = y_gr + 0.8 - (out_y/2 - corner_r);
 exit_x  = out_x/2 - corner_r + sqrt(corner_r*corner_r - exit_dy*exit_dy);
@@ -111,6 +119,8 @@ module body() {
             translate([0,0,z_g]) linear_extrude(out_z) slot2d(s, wall, 40);
             // angolo d'uscita: taglio netto dove la parete scenderebbe sotto 0.8 mm
             translate([s>0 ? exit_x : -exit_x-40, s>0 ? exit_y : -exit_y-40, z_g]) cube([40, 40, 20]);
+            // tacca dove scatta il dente della lamella, a sportello chiuso
+            translate([-s*spring_x - (bump_l+0.4)/2, s>0 ? yg_d - 0.1 : -yg_d - notch_d, z_g]) cube([bump_l + 0.4, notch_d + 0.1, g_h]);
         }
         // sede anello MagSafe e striscia di allineamento (sotto, lato telefono)
         translate([0, ring_off, -0.01]) difference() {
@@ -124,9 +134,6 @@ module body() {
     r_tab = (ring_od + ring_id)/4;
     for (i=[0:ring_tabs-1]) if (ring_tabs > 0)
         translate([0, ring_off, 0]) rotate(i*360/ring_tabs + 22.5) translate([r_tab - tab_w/2, -tab_l/2, 0]) cube([tab_w, tab_l, ring_depth + 0.01]);
-    // dentini di chiusura sulla parete d'uscita
-    for (s=[1,-1]) translate([s*nub_x, s*(dh + band/2), z_g - 0.01])
-        scale([1,1,0.6]) sphere(d=1.6, $fn=24);
 }
 
 // ---- disegni in rilievo ----
@@ -167,9 +174,13 @@ module door(s) {
         }
         // presa per il dito vicino al lato d'uscita
         for (i=[0:2]) translate([ex - s*(6 + i*2.6), cy, lid_t - grip_d + 0.5]) cube([1.2, 16, 1], center=true);
-        // incavo per il dentino
-        translate([s*nub_x, cy, -0.01]) cylinder(d=1.9, h=0.65, $fn=24);
+        // taglio che libera la lamella a molla lungo il bordo esterno
+        translate([-s*spring_x, s*(yo_d - spring_w - spring_slot/2), -0.01]) hull()
+            for (dx=[-1,1]) translate([dx*(spring_l - spring_slot)/2, 0, 0]) cylinder(d=spring_slot, h=lid_t + 0.02, $fn=16);
     }
+    // dente della lamella: preme nella guida e scatta nella tacca
+    translate([-s*spring_x, 0, 0]) linear_extrude(lid_t)
+        polygon([[-bump_l/2, s*(yo_d - 0.5)], [-0.5, s*(yo_d + bump_h)], [0.5, s*(yo_d + bump_h)], [bump_l/2, s*(yo_d - 0.5)]]);
     // disegno in rilievo, verso il lato chiuso
     translate([-s*6, cy, lid_t - 0.01]) linear_extrude(relief_h)
         resize([icon_mm, 0], auto=true) if (s>0) icon_charge(); else icon_trash();

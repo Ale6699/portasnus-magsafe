@@ -4,9 +4,10 @@ from portasnus_v2 import (BAND, CORNER_R, DH, DIV_W, FLOOR_T, LID_T, OUT_X, OUT_
                           RING_DEPTH, RING_ID, RING_OD, RING_OFF, STRIP_GAP, STRIP_L, STRIP_W, WALL, Z_G,
                           G_H, band_y, scatola, sportello_nuove, sportello_usate)
 
-COMMON = dict(material="PETG", author="Portasnus", revision="B",
+COMMON = dict(material="PETG", author="Portasnus", revision="C",
               revisions=[("A", "2026-12-13", "V2 PRIMA STAMPA"),
-                         ("B", "2026-12-14", "PARETE 2.8, RILIEVI 1.0, SMUSSO FONDO")])
+                         ("B", "2026-12-14", "PARETE 2.8, RILIEVI 1.0, SMUSSO FONDO"),
+                         ("C", "2026-12-15", "MOLLA SPORTELLI, PONTICELLI, NO LINGUETTA")])
 X, Y = OUT_X / 2, OUT_Y / 2
 IX = X - WALL                       # filo interno delle pareti laterali
 
@@ -28,16 +29,13 @@ def portasnus_drawing():
     front.dim((X, -Y, 0), (X, -Y, Z_G), text="<> PIANO GUIDA")
 
     s1b = Sheet("A4", scale=1.0, title="PORTASNUS MAGSAFE V2 - LATO TELEFONO", part_number="PSM-V2-01", **COMMON,
-                notes=[f"INCASSO ANELLO E LINGUETTA PROFONDI {RING_DEPTH}.",
+                notes=[f"INCASSO ANELLO PROFONDO {RING_DEPTH}, SENZA LINGUETTA.",
                        f"FONDO {FLOOR_T}: SOPRA L'ANELLO RESTANO {FLOOR_T - RING_DEPTH:.1f} MM DI PLASTICA.",
                        "CENTRO ANELLO = CENTRO MAGSAFE DEL TELEFONO."])
     bottom = s1b.view(body, "bottom", at=(105, 130), label="VISTA DA SOTTO")
     bottom.diameter((0, RING_OFF, 0), RING_OD / 2, angle=30)
     bottom.diameter((0, RING_OFF, 0), RING_ID / 2, angle=210)
     bottom.dim((0, Y, 0), (0, RING_OFF, 0), text="<> DA BORDO")
-    sy = RING_OFF - RING_OD / 2 - STRIP_GAP
-    bottom.dim((-STRIP_W / 2, sy - STRIP_L, 0), (STRIP_W / 2, sy - STRIP_L, 0))
-    bottom.dim((STRIP_W / 2, sy, 0), (STRIP_W / 2, sy - STRIP_L, 0))
 
     sheets = [s1, s1b]
     for i, (fn, name) in enumerate(((sportello_nuove, "NUOVE - SCORRE A DESTRA"),

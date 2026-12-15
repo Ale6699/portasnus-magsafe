@@ -16,7 +16,7 @@ ROUND_TOP, CHAMFER_BOT = 1.6, 1.0
 LID_T, GROOVE_D, LIP_T, CLEAR = 1.2, 1.0, 0.4, 0.25
 RELIEF_H, ICON_MM, GRIP_D = 1.0, 24, 0.35
 RING_OD, RING_ID, RING_DEPTH = 56.5, 45.0, 1.0
-STRIP_W, STRIP_L, STRIP_GAP = 4.5, 10, 2
+STRIP, STRIP_W, STRIP_L, STRIP_GAP = False, 4.5, 10, 2   # linguetta: gli anelli comprati non ce l'hanno
 RING_TABS, TAB_W, TAB_L = 8, 0.8, 3    # ponticelli da staccare nell'incasso dell'anello
 TOP_CLEAR = 30.2
 
@@ -31,7 +31,10 @@ G_H = LID_T + 2 * CLEAR
 OUT_Z = Z_G + G_H + GROOVE_D + LIP_T
 RING_OFF = OUT_Y / 2 - TOP_CLEAR
 SLIDE = IN_X - 6
-NUB_X = OUT_X / 2 - WALL + 0.9      # dentino sulla parete d'uscita, lontano dal bordo dello sportello
+SPRING_L, SPRING_W, SPRING_SLOT = 22, 1.2, 0.8   # lamella a molla sul bordo lungo dello sportello
+BUMP_H, BUMP_L, NOTCH_D, SPRING_X = 0.8, 4, 0.65, 4
+YO = OUT_Y / 2 - (WALL - GROOVE_D + CLEAR)       # bordo lungo esterno dello sportello
+YG = OUT_Y / 2 - (WALL - GROOVE_D)               # fondo della guida esterna
 DOOR_Z = Z_G + CLEAR
 
 
@@ -82,8 +85,9 @@ def body_part():
         part -= bd.Pos(0, 0, Z_G) * bd.extrude(slot2d(s, WALL, 40), OUT_Z)                  # parete d'uscita
     ring = bd.Pos(0, RING_OFF, 0) * bd.extrude(bd.Circle(RING_OD / 2) - bd.Circle(RING_ID / 2), RING_DEPTH)
     part -= ring
-    strip_y = RING_OFF - RING_OD / 2 - STRIP_GAP - STRIP_L / 2
-    part -= bd.Pos(0, strip_y, RING_DEPTH / 2) * bd.Box(STRIP_W, STRIP_L, RING_DEPTH)
+    if STRIP:                                                                                # linguetta (spenta)
+        strip_y = RING_OFF - RING_OD / 2 - STRIP_GAP - STRIP_L / 2
+        part -= bd.Pos(0, strip_y, RING_DEPTH / 2) * bd.Box(STRIP_W, STRIP_L, RING_DEPTH)
     # angolo d'uscita: scasso netto dove la parete scenderebbe sotto 0.8 mm
     y_g = OUT_Y / 2 - (WALL - GROOVE_D)
     dy = y_g + 0.8 - (OUT_Y / 2 - CORNER_R)
@@ -91,12 +95,11 @@ def body_part():
     y_cav = y_g - GROOVE_D
     for s in (1, -1):
         part -= bd.Pos(s * (x_cut + 20), s * (y_cav + 20), Z_G + 10) * bd.Box(40, 40, 20)
+        nl = BUMP_L + 0.4                                                                    # tacca per il dente
+        part -= bd.Pos(-s * SPRING_X, s * (YG - 0.1 + (NOTCH_D + 0.1) / 2), Z_G + G_H / 2) * bd.Box(nl, NOTCH_D + 0.1, G_H)
     r_tab = (RING_OD + RING_ID) / 4
     for i in range(RING_TABS):                                                               # ponticelli
         part += bd.Pos(0, RING_OFF, 0) * bd.Rot(0, 0, i * 360 / RING_TABS + 22.5) * bd.Pos(r_tab, 0, RING_DEPTH / 2) * bd.Box(TAB_W, TAB_L, RING_DEPTH)
-    for s in (1, -1):                                                                        # dentini
-        nub = bd.scale(bd.Sphere(0.8), (1, 1, 0.6))
-        part += bd.Pos(s * NUB_X, band_y(s), Z_G) * nub
     part.label = "scatola"
     part.color = "#1f2024"
     return part
@@ -145,7 +148,11 @@ def door_part(s):
     door = bd.chamfer(door.edges().group_by(bd.Axis.Z)[-1], 0.4)
     for i in range(3):                                                                       # presa
         door -= bd.Pos(ex - s * (6 + i * 2.6), cy, LID_T - GRIP_D + 0.5) * bd.Box(1.2, 16, 1)
-    door -= bd.Pos(s * NUB_X, cy, 0) * bd.Cylinder(0.95, 0.65, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    slot = bd.extrude(bd.SlotCenterToCenter(SPRING_L - SPRING_SLOT, SPRING_SLOT), LID_T + 0.02)
+    door -= bd.Pos(-s * SPRING_X, s * (YO - SPRING_W - SPRING_SLOT / 2), -0.01) * slot          # libera la lamella
+    bump = bd.Polygon((-BUMP_L / 2, s * (YO - 0.5)), (-0.5, s * (YO + BUMP_H)), (0.5, s * (YO + BUMP_H)),
+                      (BUMP_L / 2, s * (YO - 0.5)), align=None)
+    door += bd.Pos(-s * SPRING_X, 0, 0) * bd.extrude(bump, LID_T, dir=(0, 0, 1))                                  # dente
     door += bd.Pos(-s * 6, cy, LID_T) * bd.extrude(icon(s), RELIEF_H)
     door.label = "sportello nuove" if s > 0 else "sportello usate"
     door.color = "#e8742a" if s > 0 else "#d0d3d8"
