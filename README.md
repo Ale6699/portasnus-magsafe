@@ -16,7 +16,7 @@ Una scatolina sottile stampata in 3D per le bustine di snus, con uno scomparto p
 - **Chiusura:** ogni sportello fa un piccolo clic su un dentino della parete d'uscita.
 - **Magnete:** sotto c'è la sede per un anello adesivo "MagSafe" (circa 55–56 mm esterni, 46 mm interni, spesso 1 mm) con la sua striscetta. Sopra l'anello restano 0,6 mm di plastica.
 - **Fotocamere:** il bordo alto della scatola resta 30,2 mm sopra il centro del MagSafe (parametro `top_clear`).
-- **Stampa:** non servono supporti, perché le guide chiudono a 45°.
+- **Stampa:** non servono supporti, perché le guide chiudono a 45°. Nell'incasso dell'anello ci sono 8 piccoli ponticelli (0,8 × 3 mm) che reggono il velo: si staccano con una pinza prima di incollare l'anello.
 
 ### Rev B (verifica col disegno tecnico)
 
@@ -43,12 +43,15 @@ pareti esterne da 2,6 a **2,8 mm**, angolo d'uscita delle guide ripulito dagli s
 
 Profili PrusaSlicer usati: **Anycubic i3 Mega**, **0.20mm QUALITY @MEGA**, **Generic PETG @MEGA**, con 3 perimetri, riempimento 20% e nessun supporto. Sportelli con il disegno verso l'alto. I rilievi sono alti 1 mm e vengono puliti anche a 0,2 mm.
 
+**Spegni i supporti nello slicer.** Con i supporti automatici lo slicer riempie tutto l'incasso dell'anello, e poi va staccato a mano. I ponticelli bastano. Se non li vuoi, metti `ring_tabs = 0`.
+
 PrusaSlicer segnala "Long bridging extrusions". L'avviso viene dal velo sopra la sede dell'anello e si stampa bene anche senza supporti.
 
 ## Montaggio
 
-1. Incolla l'anello nella sede sotto la scatola, con la striscetta verso il basso, cioè lontano dalle fotocamere.
-2. Infila lo sportello con la batteria nello scomparto sopra, entrando da destra. Infila quello con il cestino nello scomparto sotto, entrando da sinistra.
+1. Stacca gli 8 ponticelli nell'incasso con una pinza; non serve rifinire.
+2. Incolla l'anello nella sede sotto la scatola, con la striscetta verso il basso, cioè lontano dalle fotocamere.
+3. Infila lo sportello con la batteria nello scomparto sopra, entrando da destra. Infila quello con il cestino nello scomparto sotto, entrando da sinistra.
 
 ## Modificare le misure
 

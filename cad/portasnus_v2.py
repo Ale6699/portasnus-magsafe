@@ -17,6 +17,7 @@ LID_T, GROOVE_D, LIP_T, CLEAR = 1.2, 1.0, 0.4, 0.25
 RELIEF_H, ICON_MM, GRIP_D = 1.0, 24, 0.35
 RING_OD, RING_ID, RING_DEPTH = 56.5, 45.0, 1.0
 STRIP_W, STRIP_L, STRIP_GAP = 4.5, 10, 2
+RING_TABS, TAB_W, TAB_L = 8, 0.8, 3    # ponticelli da staccare nell'incasso dell'anello
 TOP_CLEAR = 30.2
 
 # ---- misure derivate ----
@@ -90,6 +91,9 @@ def body_part():
     y_cav = y_g - GROOVE_D
     for s in (1, -1):
         part -= bd.Pos(s * (x_cut + 20), s * (y_cav + 20), Z_G + 10) * bd.Box(40, 40, 20)
+    r_tab = (RING_OD + RING_ID) / 4
+    for i in range(RING_TABS):                                                               # ponticelli
+        part += bd.Pos(0, RING_OFF, 0) * bd.Rot(0, 0, i * 360 / RING_TABS + 22.5) * bd.Pos(r_tab, 0, RING_DEPTH / 2) * bd.Box(TAB_W, TAB_L, RING_DEPTH)
     for s in (1, -1):                                                                        # dentini
         nub = bd.scale(bd.Sphere(0.8), (1, 1, 0.6))
         part += bd.Pos(s * NUB_X, band_y(s), Z_G) * nub

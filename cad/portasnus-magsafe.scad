@@ -45,6 +45,9 @@ strip      = true;
 strip_w    = 4.5;
 strip_l    = 10;
 strip_gap  = 2;
+ring_tabs  = 8;      // ponticelli da staccare dentro l'incasso: reggono il velo sopra l'anello (0 = nessuno)
+tab_w      = 0.8;    // spessore dei ponticelli (due passate d'ugello)
+tab_l      = 3;      // lunghezza dei ponticelli
 top_clear  = 30.2;   // bordo alto della scatola sopra il centro MagSafe (spazio per le fotocamere)
 
 $fn = 64;
@@ -117,6 +120,10 @@ module body() {
         if (strip) translate([-strip_w/2, ring_off - ring_od/2 - strip_gap - strip_l, -0.01])
             cube([strip_w, strip_l, ring_depth+0.01]);
     }
+    // ponticelli nell'incasso dell'anello: stampati sul piatto fino al velo, si staccano con una pinza prima di incollare l'anello
+    r_tab = (ring_od + ring_id)/4;
+    for (i=[0:ring_tabs-1]) if (ring_tabs > 0)
+        translate([0, ring_off, 0]) rotate(i*360/ring_tabs + 22.5) translate([r_tab - tab_w/2, -tab_l/2, 0]) cube([tab_w, tab_l, ring_depth + 0.01]);
     // dentini di chiusura sulla parete d'uscita
     for (s=[1,-1]) translate([s*nub_x, s*(dh + band/2), z_g - 0.01])
         scale([1,1,0.6]) sphere(d=1.6, $fn=24);
