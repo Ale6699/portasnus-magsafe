@@ -41,6 +41,8 @@ pareti esterne da 2,6 a **2,8 mm**, angolo d'uscita delle guide ripulito dagli s
 | `stl/portasnus-door-used.stl` | Sportello delle usate (cestino) |
 | `stl/portasnus-piatto.stl` | I tre pezzi affiancati in un solo piatto |
 | `gcode/portasnus_v2C_i3mega_PETG.gcode` | v2 rev C, i tre pezzi insieme, Anycubic i3 Mega, PETG: circa 2 h 04 min, 28 g |
+| `gcode/portasnus_v2C_2basi_i3mega_PETG.gcode` | Due scatole (`stl/portasnus-2-basi.stl`): circa 2 h 41 min, 39 g |
+| `gcode/portasnus_v2C_4sportelli_i3mega_PETG.gcode` | Quattro sportelli, 2 nuove + 2 usate (`stl/portasnus-4-sportelli.stl`): circa 1 h 29 min, 18 g |
 | `gcode/v1_*.gcode` | G-code del prototipo v1 (non adatti alla v2) |
 | `viewer/` | Anteprima 3D nel browser (Three.js) e scena del render |
 | `docs/` | Disegno tecnico quotato (`portasnus_v2_disegno.pdf`, 4 fogli) e render |

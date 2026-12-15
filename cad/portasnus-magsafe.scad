@@ -9,7 +9,7 @@
 //           openscad -D 'part="used"' -o portasnus-door-used.stl portasnus-magsafe.scad
 //           openscad -D 'part="plate"' -o portasnus-piatto.stl portasnus-magsafe.scad
 
-part = "plate";      // body, new, used, plate (tre pezzi affiancati), assembled (solo per vedere)
+part = "plate";      // body, new, used, plate (tre pezzi affiancati), basi2, sportelli4, assembled (solo per vedere)
 open_new  = 0.5;     // solo per "assembled": apertura sportello nuovi (0..1)
 open_used = 0.3;     // solo per "assembled": apertura sportello usati (0..1)
 
@@ -198,6 +198,12 @@ else if (part == "assembled") {
     body();
     color("darkorange") translate([open_new*slide, 0, z_g + clear]) door(1);
     color("silver")     translate([-open_used*slide, 0, z_g + clear]) door(-1);
+}
+else if (part == "basi2") {  // due scatole affiancate
+    for (i=[-1,1]) translate([i*(out_x/2 + 5), 0, 0]) body();
+}
+else if (part == "sportelli4") {  // due sportelli nuove e due usate
+    for (i=[-1,1]) { translate([i*38, 25, 0]) door_print(1); translate([i*38, -25, 0]) door_print(-1); }
 }
 else if (part == "plate") {  // piatto di stampa
     body();
